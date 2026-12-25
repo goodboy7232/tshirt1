@@ -114,14 +114,10 @@ const defaultSettings = {
   deliveryCharge: "60",
   paymentInstructions: "Pay using the selected checkout option. Manual UPI payments require a screenshot for verification.",
   catalogProducts: JSON.stringify([
-    { id: "regular-white", name: "Regular Fit Round Neck", type: "Round neck", fit: "Regular fit", neck: "Round neck", price: 220, color: "#ebe8df", colorName: "Cloud white", gsm: "180 GSM cotton", tag: "Best seller", description: "A clean everyday tee made for custom prints.", image: "/product-images/regular-fit-white.jpg" },
-    { id: "regular-black", name: "Regular Fit Black Tee", type: "Round neck", fit: "Regular fit", neck: "Round neck", price: 220, color: "#202228", colorName: "Jet black", gsm: "180 GSM cotton", tag: "Everyday", image: "" },
-    { id: "oversized-black", name: "Oversized Street Tee", type: "Round neck", fit: "Oversized", neck: "Round neck", price: 280, color: "#202228", colorName: "Washed black", gsm: "240 GSM heavyweight", tag: "Oversized", image: "/product-images/oversized-black.jpg" },
-    { id: "oversized-red", name: "Oversized Statement Tee", type: "Round neck", fit: "Oversized", neck: "Round neck", price: 280, color: "#c83b2d", colorName: "Street red", gsm: "240 GSM heavyweight", tag: "New", image: "" },
-    { id: "v-neck-cream", name: "V-Neck Essential", type: "Round neck", fit: "Regular fit", neck: "V neck", price: 240, color: "#d9c9ae", colorName: "Warm cream", gsm: "180 GSM cotton", tag: "V neck", image: "/product-images/v-neck-white.jpg" },
-    { id: "polo-white", name: "Regular Fit Polo", type: "Polo collar", fit: "Regular fit", neck: "Polo collar", price: 320, color: "#ebe8df", colorName: "Cloud white", gsm: "220 GSM pique", tag: "Polo", image: "" },
-    { id: "polo-navy", name: "Everyday Navy Polo", type: "Polo collar", fit: "Regular fit", neck: "Polo collar", price: 320, color: "#273b65", colorName: "Midnight navy", gsm: "220 GSM pique", tag: "Premium", image: "/product-images/polo-navy.jpg" },
-    { id: "polo-green", name: "Campus Green Polo", type: "Polo collar", fit: "Regular fit", neck: "Polo collar", price: 320, color: "#38584a", colorName: "Forest green", gsm: "220 GSM pique", tag: "College pick", image: "" },
+    { id: "regular-tshirt-multicoloured", name: "Regular Fit Round Neck", type: "Round neck", fit: "Regular fit", neck: "Round neck", price: 220, color: "#ebe8df", colorName: "Cloud white", gsm: "240 GSM cotton", tag: "Best seller", description: "", image: "https://m.media-amazon.com/images/I/518MNv1tI3L._SX569_.jpg" },
+    { id: "regular-tshirt-multicoloure", name: "V-Neck Half Sleeve T-Shirt", type: "V neck", fit: "Regular fit", neck: "V neck", price: 220, color: "#202228", colorName: "Multicolor", gsm: "240 GSM cotton", tag: "Everyday", description: "", image: "https://m.media-amazon.com/images/I/51y5m85QpzL._SX679_.jpg" },
+    { id: "oversized-regular-tshirt-multicoloured", name: "Oversized T-Shirt Round Neck Half Sleeve", type: "Round neck", fit: "Oversized", neck: "Round neck", price: 280, color: "#202228", colorName: "Multicolor", gsm: "240 GSM heavyweight", tag: "Oversized", description: "", image: "https://m.media-amazon.com/images/I/61NkEvBtmGL._SY741_.jpg" },
+    { id: "polo-multicoloured", name: "Men's Polo Neck T-Shirt Multicolour", type: "Polo collar", fit: "Regular fit", neck: "Polo collar", price: 220, color: "#ebe8df", colorName: "Cloud white", gsm: "240 GSM cotton", tag: "Polo Neck", description: "", image: "https://m.media-amazon.com/images/I/61Pu7K0gcLL._SX679_.jpg" },
     { id: "hoodie-2-thread", name: "Hoodie Without Zipper · 2 Thread", type: "Hoodie", fit: "Regular fit", neck: "Hoodie", price: 500, color: "#ebe8df", colorName: "Cloud white", gsm: "2 thread fleece", tag: "2 Thread", image: "/product-images/hoodie-product-front.png" },
     { id: "hoodie-3-thread", name: "Hoodie Without Zipper · 3 Thread", type: "Hoodie", fit: "Regular fit", neck: "Hoodie", price: 600, color: "#ebe8df", colorName: "Cloud white", gsm: "3 thread fleece", tag: "3 Thread", image: "/product-images/hoodie-product-front.png" },
     { id: "hoodie-zip-2-thread", name: "Hoodie With Zipper · 2 Thread", type: "Hoodie", fit: "Regular fit", neck: "Hoodie", price: 549, color: "#f5f5f2", colorName: "White", gsm: "2 thread fleece", tag: "2 Thread", image: "/product-images/hoodie-zip-product-front.png" },
@@ -583,7 +579,11 @@ router.get("/design-library", (_request, response) => {
         thumbnailUrl: `/backbenchers-thumbnails/${encodeURIComponent(entry.name)}.png`,
       }));
     response.json({ designs });
-  } catch {
+  } catch (error) {
+    if ((error as NodeJS.ErrnoException).code === "ENOENT") {
+      response.status(503).json({ error: "No design library was deployed. Add rights-cleared artwork to the backbenchers folder." });
+      return;
+    }
     response.status(500).json({ error: "The design library is unavailable." });
   }
 });
