@@ -13,10 +13,8 @@
 .freeform-spacer { flex: 1; }
 .freeform-workspace { align-items: start; display: grid; gap: 22px; grid-template-columns: minmax(0, 1fr) 250px; padding-top: 18px; }
 .freeform-canvas-wrap { align-items: center; display: flex; flex-direction: column; min-width: 0; }
-.print-safe-area { background-color: white; background-image: linear-gradient(45deg, #f3f0e9 25%, transparent 25%), linear-gradient(-45deg, #f3f0e9 25%, transparent 25%), linear-gradient(45deg, transparent 75%, #f3f0e9 75%), linear-gradient(-45deg, transparent 75%, #f3f0e9 75%); background-position: 0 0, 0 7px, 7px -7px, -7px 0; background-size: 14px 14px; border: 1px solid #d4cdc0; box-shadow: 0 8px 25px rgba(37,42,53,.1); max-width: 100%; overflow: hidden; position: relative; width: 420px; }
-.print-safe-area::after { border: 1px dashed rgba(232,75,53,.65); content: ''; inset: 5% 7% 9%; pointer-events: none; position: absolute; z-index: 2; }
-.print-safe-area > span { border: 1px dashed rgba(232,75,53,.72); color: rgba(232,75,53,.84); font: 7px var(--app-font-mono); left: 7%; letter-spacing: .12em; padding: 2px 4px; pointer-events: none; position: absolute; top: 5%; z-index: 3; }
-.print-safe-area .canvas-container { max-width: 100%; }
+.freeform-artboard { background-color: white; background-image: linear-gradient(45deg, #f3f0e9 25%, transparent 25%), linear-gradient(-45deg, #f3f0e9 25%, transparent 25%), linear-gradient(45deg, transparent 75%, #f3f0e9 75%), linear-gradient(-45deg, transparent 75%, #f3f0e9 75%); background-position: 0 0, 0 7px, 7px -7px, -7px 0; background-size: 14px 14px; max-width: 100%; overflow: hidden; position: relative; width: 420px; }
+.freeform-artboard .canvas-container { max-width: 100%; }
 .freeform-canvas-wrap > small { color: var(--muted); font-size: 9px; line-height: 1.5; margin-top: 10px; text-align: center; }
 .freeform-properties { background: var(--paper-deep); display: grid; gap: 12px; padding: 14px; }
 .freeform-property-title { align-items: center; display: flex; justify-content: space-between; }
@@ -45,7 +43,7 @@
   .freeform-properties { grid-template-columns: repeat(2, minmax(0,1fr)); }
   .freeform-property-title, .layer-list-heading, .freeform-layer-list, .layer-order-buttons, .clear-selection { grid-column: 1 / -1; }
   .freeform-layer-list { max-height: 150px; }
-  .print-safe-area { transform-origin: top center; }
+  .freeform-artboard { transform-origin: top center; }
 }
 @media (max-width: 480px) {
   .freeform-heading { align-items: start; flex-direction: column; }
@@ -82,6 +80,42 @@
 .background-removal input { accent-color: var(--coral); width: 100%; }
 .background-removal button { align-items: center; background: var(--coral); border: 0; color: white; display: inline-flex; font-size: 9px; gap: 6px; justify-content: center; padding: 8px; }
 .background-removal button:disabled { opacity: .6; }
+.design-library {
+  background: #f5f1e9;
+  border: 1px solid var(--line);
+  display: grid;
+  gap: 12px;
+  margin-top: 12px;
+  padding: 14px;
+}
+.design-library > header { align-items: start; display: flex; justify-content: space-between; gap: 12px; }
+.design-library > header > div { display: grid; gap: 4px; }
+.design-library > header strong { font: 16px var(--app-font-serif); }
+.design-library > header small, .design-library-message { color: var(--muted); font-size: 9px; line-height: 1.5; margin: 0; }
+.design-library > header button { align-items: center; background: transparent; border: 1px solid var(--line); display: flex; height: 30px; justify-content: center; width: 30px; }
+.design-library-search { background: white; border: 1px solid var(--line); color: var(--ink); font: 11px var(--app-font-sans); min-height: 38px; outline: 0; padding: 8px 10px; width: 100%; }
+.design-library-search:focus { border-color: var(--coral); }
+.design-library-grid { display: grid; gap: 9px; grid-template-columns: repeat(auto-fill, minmax(112px, 1fr)); max-height: 340px; overflow: auto; padding: 1px; }
+.design-library-card { background: white; border: 1px solid var(--line); color: var(--ink); display: grid; gap: 6px; min-width: 0; padding: 7px; text-align: left; }
+.design-library-card:hover, .design-library-card:focus-visible { border-color: var(--coral); outline: 0; }
+.design-library-card img { aspect-ratio: 1; background-color: #eee9df; background-image: linear-gradient(45deg, #ded8cd 25%, transparent 25%), linear-gradient(-45deg, #ded8cd 25%, transparent 25%), linear-gradient(45deg, transparent 75%, #ded8cd 75%), linear-gradient(-45deg, transparent 75%, #ded8cd 75%); background-position: 0 0, 0 6px, 6px -6px, -6px 0; background-size: 12px 12px; object-fit: contain; width: 100%; }
+.design-library-card span { font-size: 9px; line-height: 1.35; overflow-wrap: anywhere; }
+.design-library-card small { color: var(--coral); font: 8px var(--app-font-mono); text-transform: uppercase; }
+.background-removal-backdrop { align-items: center; background: rgba(25, 28, 35, .68); display: grid; inset: 0; justify-items: center; padding: 18px; position: fixed; z-index: 1000; }
+.background-removal-dialog { background: #fffdfa; box-shadow: 0 22px 70px rgba(0, 0, 0, .28); color: var(--ink); display: grid; gap: 13px; max-width: 430px; padding: 30px; position: relative; width: 100%; }
+.background-removal-dialog .eyebrow { align-items: center; display: flex; font-size: 9px; gap: 7px; margin: 0; }
+.background-removal-dialog h3 { font: 29px/1.05 var(--app-font-serif); letter-spacing: -.04em; margin: 0; }
+.background-removal-dialog > p { color: var(--muted); font-size: 12px; line-height: 1.55; margin: 0; }
+.background-removal-close { align-items: center; background: transparent; border: 1px solid var(--line); display: flex; height: 32px; justify-content: center; position: absolute; right: 14px; top: 14px; width: 32px; }
+.background-removal-tolerance { color: var(--ink); display: grid; font-size: 10px; gap: 8px; grid-template-columns: 1fr auto; }
+.background-removal-tolerance input { accent-color: var(--coral); grid-column: 1 / -1; width: 100%; }
+.background-removal-tolerance strong { color: var(--coral); font: 11px var(--app-font-mono); }
+.background-removal-dialog > small { color: var(--muted); font-size: 9px; line-height: 1.5; }
+.background-removal-actions { display: grid; gap: 8px; grid-template-columns: 1fr 1fr; margin-top: 3px; }
+.background-removal-actions button { align-items: center; display: inline-flex; font-size: 10px; gap: 7px; justify-content: center; min-height: 42px; padding: 9px; }
+.background-removal-confirm { background: var(--coral); border: 1px solid var(--coral); color: white; }
+.background-removal-keep { background: transparent; border: 1px solid var(--line); color: var(--ink); }
+.background-removal-actions button:disabled, .background-removal-close:disabled { cursor: wait; opacity: .6; }
 @media (max-width: 760px) { .freeform-inline-controls .freeform-properties { grid-template-columns: repeat(2, minmax(0,1fr)); } }
 
 @media (max-width: 960px) { .editor-layout { grid-template-columns: minmax(0, 1fr) !important; } }

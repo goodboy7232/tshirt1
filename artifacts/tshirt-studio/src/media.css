@@ -1,7 +1,7 @@
 /* Real 2D garment photography */
 .brand-image img {
-  background: transparent;
-  border-radius: 0;
+  background: var(--ink);
+  border-radius: 9px;
   filter: drop-shadow(0 4px 5px rgba(37, 42, 53, .18));
 }
 
@@ -99,7 +99,7 @@
 .catalog-page .product-card > p { min-height: 25px; }
 
 @media (max-width: 680px) {
-  .brand-image img { width: 135px; }
+  .brand-image:not(.brand-compact) img { height: 56px; width: 88px; }
   .hero-shirt-wrap .shirt-stage { height: 350px; width: 290px; }
   .hero-shirt-wrap .shirt-photo-frame { height: 315px; width: 245px; }
   .product-image .shirt-photo-frame { height: 90%; width: 88%; }

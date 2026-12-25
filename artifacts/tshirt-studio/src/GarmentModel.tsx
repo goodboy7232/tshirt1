@@ -1,3 +1,4 @@
+import { useId } from 'react';
 import type { Product } from './data';
 import './garment-model.css';
 
@@ -8,6 +9,7 @@ type GarmentModelProps = {
   color: string;
   fit: Product['fit'];
   neck: Product['neck'];
+  productId?: string;
   view: GarmentView;
   placement: Placement;
   frontText: string;
@@ -17,13 +19,10 @@ type GarmentModelProps = {
 
 type PrintBox = { x: number; y: number; width: number; height: number };
 
-function PrintZone({ box, artwork, text }: { box: PrintBox; artwork: string | null; text: string }) {
+function PrintZone({ box, text }: { box: PrintBox; text: string }) {
   return (
     <g className="garment-print-zone">
-      <rect {...box} fill="white" fillOpacity=".025" stroke="#e84b35" strokeWidth="2" strokeDasharray="6 5" />
-      {artwork ? (
-        <image href={artwork} x={box.x + 8} y={box.y + 8} width={box.width - 16} height={box.height - 16} preserveAspectRatio="xMidYMid meet" />
-      ) : text.trim() ? (
+      {text.trim() ? (
         <text x={box.x + box.width / 2} y={box.y + box.height / 2} textAnchor="middle" dominantBaseline="middle" fill="#252a35" fontFamily="Arial, sans-serif" fontSize={text.length > 16 ? 16 : 22} fontWeight="600">
           {text.slice(0, 24)}
         </text>
@@ -41,9 +40,25 @@ const regularBack =
 const oversizedBack =
   'M207 69 Q187 63 166 73 Q134 82 105 105 L18 197 Q10 207 18 217 L72 267 Q82 276 92 265 L117 236 L127 260 L122 490 Q121 515 143 520 L357 520 Q379 515 378 490 L373 260 L383 236 L408 265 Q418 276 428 267 L482 217 Q490 207 482 197 L395 105 Q366 82 334 73 Q313 63 293 69 Q250 99 207 69 Z';
 const sideTorso =
-  'M224 82 Q248 68 274 78 Q302 90 320 112 Q340 139 338 176 L332 454 Q330 481 306 490 L202 490 Q180 482 184 454 L188 248 Q181 214 188 174 Q196 126 224 82 Z';
+  'M214 82 Q236 76 260 86 Q282 94 292 112 Q309 137 306 178 L300 456 Q299 482 278 490 L214 490 Q193 484 194 458 L198 252 Q193 212 196 166 Q198 122 214 82 Z';
 const sideSleeve =
-  'M224 96 Q196 100 174 118 Q148 136 128 158 L78 214 Q64 230 72 246 L94 264 Q108 274 124 262 L158 228 Q180 208 198 178 L230 128 Z';
+  'M215 96 Q190 104 166 122 Q146 137 126 158 L82 210 Q72 222 82 234 L108 252 Q120 258 132 246 L168 202 Q184 184 198 166 L224 126 Z';
+
+export function garmentMaskSource(fit: Product['fit'], neck: Product['neck'], view: GarmentView, productId?: string) {
+  if (neck === 'Hoodie' && productId?.startsWith('hoodie-zip-')) return `/product-images/hoodie-zip-${view}.png`;
+  if (neck === 'Hoodie') return `/product-images/hoodie-tee-${view}.png?v=4`;
+  if (neck === 'Polo collar') return `/product-images/polo-tee-${view}.png`;
+  if (fit === 'Oversized' && neck === 'Round neck') return `/product-images/oversized-tee-${view}.png`;
+  if (fit === 'Regular fit' && neck === 'Round neck') return `/product-images/regular-tee-${view}.png`;
+
+  const isSide = view === 'left' || view === 'right';
+  const isBack = view === 'back';
+  const paths = isSide
+    ? `<path d="${sideTorso}"/><path d="${sideSleeve}"/>`
+    : `<path d="${fit === 'Oversized' ? isBack ? oversizedBack : oversizedFront : isBack ? regularBack : regularFront}"/>`;
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="500" height="540" viewBox="0 0 500 540" fill="white">${paths}</svg>`;
+  return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
+}
 
 function NeckDetails({ neck, back, color }: { neck: Product['neck']; back: boolean; color: string }) {
   if (back) {
@@ -124,14 +139,23 @@ export function GarmentModel({
   color,
   fit,
   neck,
+  productId,
   view,
   placement,
   frontText,
   backText,
   artwork,
 }: GarmentModelProps) {
+  const instanceId = useId().replace(/[^a-zA-Z0-9_-]/g, '');
+  const fabricGradientId = `${instanceId}-garment-fabric`;
+  const sleeveGradientId = `${instanceId}-garment-sleeve`;
+  const foldGradientId = `${instanceId}-garment-fold`;
+  const shadowFilterId = `${instanceId}-garment-shadow`;
+  const rasterMaskId = `${instanceId}-garment-raster-mask`;
+  const artworkClipId = `${instanceId}-garment-artwork-clip`;
   const back = view === 'back';
   const side = view === 'left' || view === 'right';
+  const zipperHoodie = neck === 'Hoodie' && productId?.startsWith('hoodie-zip-');
   const shape = side
     ? sideTorso
     : back
@@ -146,61 +170,78 @@ export function GarmentModel({
   const printBox = back
     ? { x: 158, y: 145, width: 184, height: 260 }
     : { x: 160, y: 190, width: 180, height: 215 };
-  const sidePrintBox = view === 'left'
-    ? { x: 92, y: 174, width: 76, height: 68 }
-    : { x: 332, y: 174, width: 76, height: 68 };
-  const flipSide = view === 'right' ? 'translate(500 0) scale(-1 1)' : undefined;
-  const rasterRender = neck === 'Polo collar'
-    ? back
-      ? '/product-images/polo-back-render.png'
-      : null
-    : null;
+  const sidePrintBox = { x: 96, y: 178, width: 92, height: 58 };
+  const hasFourViewRaster = fit === 'Regular fit' && neck === 'Round neck';
+  const hasPoloViewRaster = neck === 'Polo collar';
+  const hasOversizedViewRaster = fit === 'Oversized' && neck === 'Round neck';
+  const hasHoodieViewRaster = neck === 'Hoodie' && !zipperHoodie;
+  const hasPhotoViewRaster = hasFourViewRaster || hasPoloViewRaster || hasOversizedViewRaster || hasHoodieViewRaster || zipperHoodie;
+  const flipSide = view === 'right' && !hasPhotoViewRaster
+    ? 'translate(500 0) scale(-1 1)'
+    : undefined;
+  const rasterRender = zipperHoodie
+    ? `/product-images/hoodie-zip-${view}.png`
+    : hasFourViewRaster
+    ? `/product-images/regular-tee-${view}.png`
+    : hasPoloViewRaster
+      ? `/product-images/polo-tee-${view}.png`
+      : hasOversizedViewRaster
+        ? `/product-images/oversized-tee-${view}.png`
+        : hasHoodieViewRaster
+          ? `/product-images/hoodie-tee-${view}.png?v=4`
+      : view === 'front' && neck === 'Round neck'
+        ? '/product-images/oversized-front-template.png'
+        : null;
 
   return (
     <svg
       className={`garment-model-svg garment-model-${view}`}
       viewBox="0 0 500 540"
       role="img"
-      aria-label={`${fit} ${neck} T-shirt, ${view} view`}
+      aria-label={`${fit} ${neck === 'Hoodie' ? `${zipperHoodie ? 'zip ' : ''}hoodie` : `${neck} T-shirt`}, ${view} view`}
     >
       <defs>
-        <linearGradient id="garment-fabric" x1="0%" y1="0%" x2="100%" y2="0%">
-          <stop offset="0%" stopColor={`color-mix(in srgb, ${color} 68%, #252a34)`} />
-          <stop offset="12%" stopColor={`color-mix(in srgb, ${color} 82%, #252a34)`} />
-          <stop offset="30%" stopColor={`color-mix(in srgb, ${color} 82%, white)`} />
-          <stop offset="52%" stopColor={color} />
-          <stop offset="72%" stopColor={`color-mix(in srgb, ${color} 88%, white)`} />
-          <stop offset="88%" stopColor={`color-mix(in srgb, ${color} 78%, #252a34)`} />
-          <stop offset="100%" stopColor={`color-mix(in srgb, ${color} 58%, #252a34)`} />
+        <linearGradient id={fabricGradientId} x1="0%" y1="0%" x2="100%" y2="0%">
+          <stop offset="0%" stopColor={`color-mix(in srgb, ${color} 76%, #252a34)`} />
+          <stop offset="12%" stopColor={`color-mix(in srgb, ${color} 78%, white)`} />
+          <stop offset="34%" stopColor={color} />
+          <stop offset="53%" stopColor={`color-mix(in srgb, ${color} 84%, white)`} />
+          <stop offset="77%" stopColor={color} />
+          <stop offset="100%" stopColor={`color-mix(in srgb, ${color} 70%, #252a34)`} />
         </linearGradient>
-        <linearGradient id="garment-sleeve" x1="0%" y1="0%" x2="100%" y2="0%">
+        <linearGradient id={sleeveGradientId} x1="0%" y1="0%" x2="100%" y2="0%">
           <stop offset="0%" stopColor={`color-mix(in srgb, ${color} 74%, #252a34)`} />
           <stop offset="50%" stopColor={color} />
           <stop offset="100%" stopColor={`color-mix(in srgb, ${color} 74%, white)`} />
         </linearGradient>
-        <linearGradient id="garment-fold" x1="0%" y1="0%" x2="100%" y2="0%">
+        <linearGradient id={foldGradientId} x1="0%" y1="0%" x2="100%" y2="0%">
           <stop offset="0%" stopColor="white" stopOpacity=".5" />
           <stop offset="42%" stopColor="white" stopOpacity=".04" />
           <stop offset="100%" stopColor="#1f2530" stopOpacity=".34" />
         </linearGradient>
-        <filter id="garment-shadow" x="-30%" y="-20%" width="160%" height="160%">
+        <filter id={shadowFilterId} x="-30%" y="-20%" width="160%" height="160%">
           <feGaussianBlur stdDeviation="9" />
         </filter>
         {rasterRender && (
-          <mask id="garment-raster-mask" maskUnits="userSpaceOnUse" x="0" y="0" width="500" height="540">
+          <mask id={rasterMaskId} maskUnits="userSpaceOnUse" mask-type="alpha" x="0" y="0" width="500" height="540">
             <image href={rasterRender} x="0" y="0" width="500" height="540" preserveAspectRatio="xMidYMid meet" />
           </mask>
         )}
+        {!rasterRender && (
+          <clipPath id={artworkClipId} clipPathUnits="userSpaceOnUse">
+            {side ? <><path d={sideTorso} /><path d={sideSleeve} /></> : <path d={shape} />}
+          </clipPath>
+        )}
       </defs>
 
-      <ellipse cx="250" cy="500" rx="151" ry="15" fill="#62666d" opacity=".17" filter="url(#garment-shadow)" />
+      <ellipse cx="250" cy="500" rx="151" ry="15" fill="#62666d" opacity=".17" filter={`url(#${shadowFilterId})`} />
       <g transform={flipSide}>
         <g>
         {rasterRender ? (
           <>
-            <rect x="0" y="0" width="500" height="540" fill={color} mask="url(#garment-raster-mask)" />
+            <rect x="0" y="0" width="500" height="540" fill={color} mask={`url(#${rasterMaskId})`} />
             <image
-              className={`garment-raster-shading ${back ? 'garment-raster-back' : 'garment-raster-side'}`}
+              className={`garment-raster-shading ${back ? 'garment-raster-back' : side ? 'garment-raster-side' : 'garment-raster-front'}`}
               href={rasterRender}
               x="0"
               y="0"
@@ -209,31 +250,22 @@ export function GarmentModel({
               preserveAspectRatio="xMidYMid meet"
             />
             <image className="garment-raster-highlight" href={rasterRender} x="0" y="0" width="500" height="540" preserveAspectRatio="xMidYMid meet" />
-            {back ? (
-              <PrintZone
-                box={printBox}
-                artwork={printVisible ? artwork : null}
-                text={printVisible ? printText : ''}
-              />
-            ) : (
-              printVisible ? <PrintZone box={sidePrintBox} artwork={null} text="" /> : null
-            )}
+            {printVisible && artwork ? (
+              <image className="garment-print-artwork" href={artwork} x="0" y="0" width="500" height="540" preserveAspectRatio="none" mask={`url(#${rasterMaskId})`} />
+            ) : !side && (back || printVisible) ? <PrintZone box={printBox} text={printVisible ? printText : ''} /> : null}
           </>
         ) : (
           <>
         {side && (
           <>
-            <path d={sideSleeve} fill="url(#garment-sleeve)" stroke="#555c66" strokeOpacity=".48" strokeWidth="2.2" strokeLinejoin="round" />
-            <path d="M78 214 Q88 234 94 264" fill="none" stroke="#4f5661" strokeOpacity=".42" strokeWidth="4" />
-            <path d="M72 246 Q92 266 124 262" fill="none" stroke="#626873" strokeOpacity=".72" strokeWidth="5" />
-            <path d="M76 238 Q94 258 120 254" fill="none" stroke="white" strokeOpacity=".62" strokeWidth="2" />
-            <path d="M102 246 Q112 220 128 198" fill="none" stroke="white" strokeOpacity=".26" strokeWidth="8" />
-            <path d="M128 158 Q154 174 178 204" fill="none" stroke="#4e5560" strokeOpacity=".36" strokeWidth="3" />
+            <path d={sideSleeve} fill={`url(#${sleeveGradientId})`} stroke="#555c66" strokeOpacity=".48" strokeWidth="2.2" strokeLinejoin="round" />
+            <path d="M82 234 Q103 247 132 246" fill="none" stroke="#626873" strokeOpacity=".58" strokeWidth="3" />
+            <path d="M84 241 Q104 254 128 252" fill="none" stroke="white" strokeOpacity=".52" strokeWidth="2" />
           </>
         )}
         <path
           d={shape}
-          fill="url(#garment-fabric)"
+          fill={`url(#${fabricGradientId})`}
           stroke="#555c66"
           strokeOpacity=".42"
           strokeWidth="2.2"
@@ -242,22 +274,22 @@ export function GarmentModel({
         {side ? (
           <>
             <g className="garment-side-details" fill="none" strokeLinecap="round" strokeLinejoin="round">
-              <path d="M204 204 Q218 276 208 350 Q204 414 212 458" stroke="url(#garment-fold)" strokeWidth="32" opacity=".64" />
-              <path d="M312 150 Q306 252 314 338 L306 456" stroke="#505762" strokeOpacity=".32" strokeWidth="4" />
-              <path d="M232 128 Q250 158 246 196" stroke="white" strokeOpacity=".48" strokeWidth="5" />
-              <path d="M196 458 Q250 478 306 458" stroke="#626873" strokeOpacity=".68" strokeWidth="4" />
-              <path d="M198 468 Q250 486 304 468" stroke="white" strokeOpacity=".62" strokeWidth="3" />
-              <path d="M228 98 Q244 112 258 132" stroke="#505762" strokeOpacity=".48" strokeWidth="4" />
-              <path d="M192 252 Q204 324 198 390" stroke="#59606b" strokeOpacity=".22" strokeWidth="3" />
+              <path d="M205 205 Q214 280 206 350 Q203 414 210 458" stroke={`url(#${foldGradientId})`} strokeWidth="18" opacity=".62" />
+              <path d="M292 150 Q286 254 294 338 L292 456" stroke="#505762" strokeOpacity=".28" strokeWidth="2" />
+              <path d="M214 128 Q226 155 224 191" stroke="white" strokeOpacity=".32" strokeWidth="3" />
+              <path d="M198 458 Q238 470 292 458" stroke="#626873" strokeOpacity=".56" strokeWidth="2.4" />
+              <path d="M198 465 Q238 477 292 465" stroke="white" strokeOpacity=".53" strokeWidth="2" />
+              <path d="M126 158 Q150 170 168 202" stroke="white" strokeOpacity=".46" strokeWidth="2" />
+              <path d="M128 166 Q151 180 164 205" stroke="#4e5560" strokeOpacity=".48" strokeWidth="2" />
             </g>
-            <path d="M224 82 Q246 104 260 132" fill="none" stroke="#59606b" strokeOpacity=".50" strokeWidth="5" />
+            <path d="M210 82 Q218 108 230 126" fill="none" stroke="#59606b" strokeOpacity=".44" strokeWidth="3" />
             <SideNeckDetails neck={neck} color={color} />
           </>
         ) : (
           <>
             {back ? (
               <>
-                <path d="M164 126 Q194 110 218 98 Q250 118 282 98 Q308 110 338 126 L357 472 Q250 495 143 472 Z" fill="url(#garment-fold)" opacity=".18" />
+                <path d="M164 126 Q194 110 218 98 Q250 118 282 98 Q308 110 338 126 L357 472 Q250 495 143 472 Z" fill={`url(#${foldGradientId})`} opacity=".18" />
                 <path d="M211 99 Q231 116 250 120 Q269 116 289 99" fill="none" stroke="#59606b" strokeOpacity=".34" strokeWidth="2" />
                 <path d="M213 101 Q191 108 170 119 M287 101 Q309 108 330 119" fill="none" stroke="#59606b" strokeOpacity=".32" strokeWidth="2" />
                 <path d="M250 121 Q244 211 250 299 Q254 384 250 489" fill="none" stroke="white" strokeOpacity=".25" strokeWidth="2" />
@@ -272,7 +304,7 @@ export function GarmentModel({
               </>
             ) : (
               <>
-                <path d="M168 110 Q190 155 183 222 L176 446 Q164 458 153 459 L159 222 Z" fill="url(#garment-fold)" opacity=".42" />
+                <path d="M168 110 Q190 155 183 222 L176 446 Q164 458 153 459 L159 222 Z" fill={`url(#${foldGradientId})`} opacity=".42" />
                 <path d="M178 104 Q200 141 199 194" fill="none" stroke="white" strokeOpacity=".28" strokeWidth="2" />
                 <path d="M128 208 L100 248 Q91 256 83 250 L41 210" fill="none" stroke="#616873" strokeOpacity=".48" strokeWidth="2" />
                 <path d="M372 208 L400 248 Q409 256 417 250 L459 210" fill="none" stroke="white" strokeOpacity=".48" strokeWidth="2" />
@@ -284,7 +316,9 @@ export function GarmentModel({
                 <NeckDetails neck={neck} back={back} color={color} />
               </>
             )}
-            {side ? (printVisible ? <PrintZone box={sidePrintBox} artwork={null} text="" /> : null) : printVisible && <PrintZone box={printBox} artwork={artwork} text={printText} />}
+            {printVisible && artwork ? (
+              <image className="garment-print-artwork" href={artwork} x="0" y="0" width="500" height="540" preserveAspectRatio="none" clipPath={`url(#${artworkClipId})`} />
+            ) : !side && (back || printVisible) ? <PrintZone box={printBox} text={printVisible ? printText : ''} /> : null}
           </>
         )}
           </>

@@ -47,7 +47,6 @@
   width: 100% !important;
 }
 .garment-edit-overlay-host .upper-canvas { pointer-events: auto !important; }
-.garment-safe-guide { border: 1.5px dashed rgba(232, 75, 53, .88); box-shadow: 0 0 0 999px rgba(37, 42, 53, .035); pointer-events: none; position: absolute; z-index: 4; }
 .editor-model-stage > .garment-edit-overlay-host { inset-block: 0; }
 
 @media (max-width: 960px) {
@@ -76,13 +75,6 @@
 
 .garment-raster-back { filter: contrast(1.62); }
 .garment-raster-highlight { mix-blend-mode: screen; opacity: .14; }
-.garment-model-left .garment-print-zone rect,
-.garment-model-right .garment-print-zone rect { stroke: #e84b35; }
-.garment-model-left,
-.garment-model-right {
-  filter: drop-shadow(12px 15px 12px rgba(37, 42, 53, .14));
-  transform-origin: 50% 50%;
-}
 
 .elow-sleeve-toggle {
   display: flex;

@@ -119,11 +119,11 @@ h2 { font-size: clamp(49px, 6vw, 82px); line-height: .86; margin-bottom: 0; }
 .step-number { color: var(--coral); font: 10px var(--app-font-mono); padding-top: 4px; }
 .control-heading h3 { font-size: 15px; margin: 0 0 4px; font-weight: 600; }
 .control-heading p { font-size: 11px; color: var(--muted); margin: 0; }
-.color-row { display: flex; align-items: center; gap: 9px; margin: 20px 0 30px 28px; }
+.color-row { display: flex; align-items: center; flex-wrap: wrap; gap: 9px; margin: 20px 0 30px 28px; }
 .color-swatch { width: 27px; height: 27px; border-radius: 50%; border: 2px solid transparent; background: var(--swatch); color: var(--paper); display: grid; place-items: center; }
 .color-swatch.selected { outline: 1px solid var(--ink); outline-offset: 3px; }
 .color-swatch:hover { transform: translateY(-3px); }
-.selected-color-name { font-size: 11px; margin-left: 6px; line-height: 1.2; }
+.selected-color-name { flex-basis: 100%; font-size: 11px; margin-left: 0; line-height: 1.2; }
 .selected-color-name small { display: block; color: var(--muted); font-size: 9px; margin-top: 2px; }
 .control-divider { height: 1px; background: var(--line); margin: 23px 0 26px; }
 .choice-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; margin: 18px 0 16px 28px; }
@@ -256,10 +256,10 @@ h2 { font-size: clamp(49px, 6vw, 82px); line-height: .86; margin-bottom: 0; }
   .otp-modal { padding: 35px 25px; }
 }
 
-/* Backbenchers storefront */
+/* GOMENA storefront */
 .app-shell { background: var(--paper); color: var(--ink); }
 .brand-image { min-width: 190px; position: relative; }
-.brand-image img { display: block; width: 154px; height: 48px; object-fit: contain; object-position: left center; background: #050505; border-radius: 7px; }
+.brand-image img { display: block; width: 120px; height: 68px; object-fit: contain; object-position: center; background: var(--ink); border-radius: 9px; filter: drop-shadow(0 3px 8px rgba(37, 42, 53, .14)); }
 .brand-image > span { color: var(--muted); display: block; font: 8px var(--app-font-mono); letter-spacing: .06em; margin-left: 4px; margin-top: 4px; text-transform: uppercase; }
 .brand-compact img { width: 128px; height: 38px; }
 .topbar { background: rgba(245,241,233,.95); backdrop-filter: blur(12px); }
@@ -337,6 +337,9 @@ h2 { font-size: clamp(49px, 6vw, 82px); line-height: .86; margin-bottom: 0; }
 .business-section { align-items: start; background: #fffdfa; display: grid; gap: 8vw; grid-template-columns: .8fr 1.2fr; padding: 120px 11vw; }.business-heading h2 em { color: var(--coral); }.business-heading > p:not(.eyebrow) { color: var(--muted); font-size: 14px; line-height: 1.6; margin: 25px 0; max-width: 270px; }.business-grid { display: grid; gap: 12px; grid-template-columns: repeat(2, 1fr); }.business-grid article { border-top: 1px solid var(--ink); min-height: 150px; padding: 16px 0; position: relative; }.business-grid article:last-child { grid-column: 1 / -1; }.business-grid article > span { color: var(--coral); font: 10px var(--app-font-mono); }.business-grid h3 { font: 19px var(--app-font-mono); margin: 27px 0 8px; }.business-grid p { color: var(--muted); font-size: 11px; }.business-grid svg { bottom: 14px; color: var(--coral); position: absolute; right: 0; }
 .testimonials-section { background: var(--lime); padding: 110px 11vw 125px; }.testimonials-section .eyebrow { color: var(--ink); }.testimonials-section h2 em { color: var(--coral); }.testimonials { display: grid; gap: 14px; grid-template-columns: repeat(3, 1fr); margin-top: 62px; }.testimonials article { background: #d5e0c5; min-height: 200px; padding: 25px; }.stars { color: var(--coral); font-size: 13px; letter-spacing: .15em; }.testimonials p { font-family: var(--app-font-serif); font-size: 20px; line-height: 1.2; margin: 27px 0 24px; }.testimonials strong, .testimonials span { display: block; font-size: 10px; }.testimonials span { color: var(--muted); margin-top: 4px; }
 .footer { background: var(--paper); }.footer-links { display: flex; gap: 28px; }
+.choice-card small, .elow-choices button small { display: none; }
+.price-breakdown .bulk-price-note { flex-direction: column; font-size: 10px; grid-column: 1 / -1; line-height: 1.5; }
+.bulk-price-note a { color: var(--paper); font-weight: 700; text-decoration: underline; }
 .whatsapp-button { align-items: center; background: #25d366; border-radius: 99px; bottom: 22px; box-shadow: 0 8px 22px rgba(0,0,0,.18); color: white; display: flex; font-size: 11px; gap: 10px; padding: 12px 14px; position: fixed; right: 23px; z-index: 25; }.whatsapp-button b { font-size: 16px; }
 .editor-page, .catalog-page, .category-page, .account-page, .admin-page, .not-found { min-height: calc(100vh - 82px); padding: 58px 8vw 110px; }.editor-page { background: var(--paper-deep); }.editor-page-top { align-items: center; color: var(--muted); display: flex; font: 9px var(--app-font-mono); justify-content: space-between; letter-spacing: .08em; text-transform: uppercase; }.back-link, .save-link { align-items: center; background: none; border: 0; color: var(--muted); display: flex; font-size: 10px; gap: 6px; }.back-link:hover, .save-link:hover { color: var(--coral); }.editor-intro { align-items: end; display: flex; justify-content: space-between; margin: 60px auto 45px; max-width: 1180px; }.editor-intro h1 { font-size: clamp(56px, 7vw, 96px); }.editor-intro > p { color: var(--muted); font-size: 13px; line-height: 1.5; max-width: 280px; }
 .editor-layout { background: var(--paper); border: 1px solid var(--line); box-shadow: var(--soft-shadow); display: grid; grid-template-columns: 1.08fr .92fr; margin: auto; max-width: 1180px; }.editor-preview-panel { background: #dbd1c2; min-height: 680px; padding: 28px; position: relative; }.editor-preview-panel .shirt-stage { inset: 85px 10% 75px; position: absolute; }.editor-preview-panel .shirt-shape { width: min(55%, 330px); }.editor-preview-panel .shirt-print { display: flex; }.controls-panel { padding: 33px 38px; }.editor-price-gate { align-items: center; background: var(--coral); color: var(--paper); display: flex; gap: 17px; margin: 28px auto 0; max-width: 1180px; padding: 22px 28px; }.editor-price-gate > div { display: flex; flex-direction: column; gap: 4px; }.editor-price-gate > div span { font-size: 11px; opacity: .75; }.editor-price-gate .primary-button { background: var(--paper); color: var(--ink); margin-left: auto; }.price-breakdown { display: grid; flex: 1; grid-template-columns: repeat(4, auto) 1fr; gap: 24px; }.price-breakdown > div { display: flex; flex-direction: column; font-size: 10px; gap: 5px; }.price-breakdown strong { font: 13px var(--app-font-mono); }.price-breakdown .breakdown-total { align-items: center; border-left: 1px solid rgba(245,241,233,.4); flex-direction: row; gap: 13px; justify-content: flex-end; padding-left: 24px; }.breakdown-total strong { color: var(--accent); font-size: 24px; }
