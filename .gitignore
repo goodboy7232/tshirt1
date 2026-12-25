@@ -15,8 +15,6 @@ node_modules
 **/data/accounts.sqlite
 **/data/accounts.sqlite.tmp
 artifacts/api-server/data/
-backbenchers/
-artifacts/tshirt-studio/public/backbenchers-thumbnails/
 
 # IDEs and editors
 /.idea

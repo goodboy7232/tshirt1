@@ -1,0 +1,2 @@
+backbenchers/** filter=lfs diff=lfs merge=lfs -text
+artifacts/tshirt-studio/public/backbenchers-thumbnails/** filter=lfs diff=lfs merge=lfs -text
